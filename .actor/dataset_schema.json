@@ -1,0 +1,40 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "ATS Jobs & Hiring Signals Overview",
+      "transformation": {
+        "fields": [
+          "company",
+          "ats",
+          "title",
+          "department",
+          "location",
+          "isRemote",
+          "employmentType",
+          "salaryRange",
+          "postedAt",
+          "applyUrl",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "company": { "label": "Company", "format": "text" },
+          "ats": { "label": "ATS", "format": "text" },
+          "title": { "label": "Role", "format": "text" },
+          "department": { "label": "Department", "format": "text" },
+          "location": { "label": "Location", "format": "text" },
+          "isRemote": { "label": "Remote", "format": "boolean" },
+          "employmentType": { "label": "Type", "format": "text" },
+          "salaryRange": { "label": "Salary", "format": "text" },
+          "postedAt": { "label": "Posted", "format": "text" },
+          "applyUrl": { "label": "Apply", "format": "link" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}

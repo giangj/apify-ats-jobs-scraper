@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "ATS Jobs Output",
+  "description": "Normalized open roles and hiring signals from Greenhouse, Lever, and Ashby job boards stored in the default dataset.",
+  "type": "object",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "Jobs Dataset",
+      "description": "Dataset items containing job title, department, location, remote status, salary range, posted date, and apply URL.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

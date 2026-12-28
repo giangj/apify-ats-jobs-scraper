@@ -1,0 +1,64 @@
+{
+  "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+  "actorSpecification": 1,
+  "name": "ats-jobs-scraper-mcp",
+  "title": "Greenhouse, Lever & Ashby ATS Job Board Scraper (MCP + Batch)",
+  "description": "Fast public ATS job scraper & MCP server for Greenhouse, Lever & Ashby boards. Returns normalized jobs, departments, remote status, salary ranges, posted dates & apply links for recruiting and B2B hiring signals. Zero-charge-on-error PPE billing.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "meta": {
+    "templateId": "ts-mcp-empty",
+    "generatedBy": "ai-revenue-engines"
+  },
+  "inputSchema": {
+    "title": "ATS Job Boards Scraper Input",
+    "description": "Provide public Greenhouse, Lever, or Ashby board URLs (or prefixes like greenhouse:anthropic, ashby:linear, lever:palantir).",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+      "boards": {
+        "title": "Company Job Boards",
+        "type": "array",
+        "description": "Public ATS board URLs or shorthand slugs (max 30 per batch run).",
+        "editor": "stringList",
+        "default": ["https://jobs.ashbyhq.com/linear", "https://boards.greenhouse.io/anthropic"]
+      },
+      "maxJobsPerBoard": {
+        "title": "Max Jobs Per Board",
+        "type": "integer",
+        "description": "Maximum matching jobs returned per board (1-500).",
+        "minimum": 1,
+        "maximum": 500,
+        "default": 20
+      },
+      "keyword": {
+        "title": "Keyword Filter (optional)",
+        "type": "string",
+        "description": "Case-insensitive filter matched against job title, department, and summary.",
+        "editor": "textfield",
+        "default": ""
+      },
+      "locationFilter": {
+        "title": "Location Filter (optional)",
+        "type": "string",
+        "description": "Case-insensitive filter matched against location (e.g. San Francisco, London, Europe).",
+        "editor": "textfield",
+        "default": ""
+      },
+      "remoteOnly": {
+        "title": "Remote Only",
+        "type": "boolean",
+        "description": "When true, only returns remote-eligible jobs.",
+        "default": false
+      }
+    },
+    "required": ["boards"]
+  },
+  "outputSchema": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "webServerMcpPath": "/mcp"
+}
