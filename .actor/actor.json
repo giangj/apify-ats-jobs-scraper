@@ -22,6 +22,7 @@
         "type": "array",
         "description": "Public ATS board URLs or shorthand slugs (max 30 per batch run).",
         "editor": "stringList",
+        "prefill": ["https://jobs.ashbyhq.com/linear", "https://boards.greenhouse.io/anthropic"],
         "default": ["https://jobs.ashbyhq.com/linear", "https://boards.greenhouse.io/anthropic"]
       },
       "maxJobsPerBoard": {
@@ -30,6 +31,7 @@
         "description": "Maximum matching jobs returned per board (1-500).",
         "minimum": 1,
         "maximum": 500,
+        "prefill": 20,
         "default": 20
       },
       "keyword": {
