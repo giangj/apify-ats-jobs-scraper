@@ -24,6 +24,16 @@ describe('parseBoardTarget', () => {
         expect(parseBoardTarget('lever:netlify')).toMatchObject({ ats: 'lever', slug: 'netlify' });
         expect(parseBoardTarget('https://jobs.ashbyhq.com/linear')).toMatchObject({ ats: 'ashby', slug: 'linear' });
         expect(parseBoardTarget('ashby:openai')).toMatchObject({ ats: 'ashby', slug: 'openai' });
+        expect(parseBoardTarget('https://boards.eu.greenhouse.io/eurcorp')).toMatchObject({
+            ats: 'greenhouse',
+            slug: 'eurcorp',
+            apiUrl: 'https://boards-api.eu.greenhouse.io/v1/boards/eurcorp/jobs?content=true',
+        });
+        expect(parseBoardTarget('https://jobs.eu.lever.co/berlinlabs')).toMatchObject({
+            ats: 'lever',
+            slug: 'berlinlabs',
+            apiUrl: 'https://api.eu.lever.co/v0/postings/berlinlabs?mode=json',
+        });
     });
 
     it('rejects unsupported hosts and path-injection slugs', () => {
@@ -64,6 +74,31 @@ describe('scrapeAtsBoard normalization & filters', () => {
         expect(res.jobs).toHaveLength(1);
         expect(res.jobs[0].isRemote).toBe(true);
         expect(res.jobs[0].salaryRange).toBe('$220,000 - $300,000');
+    });
+
+    it('extracts GBP/EUR salary ranges located past the 320-char summary truncation point', async () => {
+        const longIntro = 'Build resilient distributed systems with our core engineering team. '.repeat(8);
+        const gh = {
+            jobs: [
+                {
+                    id: 99,
+                    title: 'Backend Engineer',
+                    location: { name: 'London, UK' },
+                    content: `<p>${longIntro}</p><p>Pay band: £95,000 - £125,000 per year.</p>`,
+                },
+                {
+                    id: 100,
+                    title: 'Frontend Engineer',
+                    location: { name: 'Berlin, DE' },
+                    content: `<p>${longIntro}</p><p>Compensation: €75k - €95k.</p>`,
+                },
+            ],
+        };
+        const fetcher: SafeFetcher = async (url) => makeRes(url, JSON.stringify(gh));
+        const res = await scrapeAtsBoard('https://boards.eu.greenhouse.io/eurcorp', {}, { fetcher });
+        expect(res.jobs[0].salaryRange).toBe('£95,000 - £125,000');
+        expect(res.jobs[0].descriptionSummary!.length).toBeLessThanOrEqual(320);
+        expect(res.jobs[1].salaryRange).toBe('€75k - €95k');
     });
 
     it('normalizes Lever top-level array postings with salary range', async () => {
