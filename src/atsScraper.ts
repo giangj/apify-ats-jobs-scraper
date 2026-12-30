@@ -60,9 +60,15 @@ function assertValidSlug(rawSlug: string, ats: AtsPlatform): string {
     return slug;
 }
 
-function buildApiUrl(ats: AtsPlatform, slug: string): string {
-    if (ats === 'greenhouse') return `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`;
-    if (ats === 'lever') return `https://api.lever.co/v0/postings/${slug}?mode=json`;
+function buildApiUrl(ats: AtsPlatform, slug: string, eu = false): string {
+    if (ats === 'greenhouse') {
+        const host = eu ? 'boards-api.eu.greenhouse.io' : 'boards-api.greenhouse.io';
+        return `https://${host}/v1/boards/${slug}/jobs?content=true`;
+    }
+    if (ats === 'lever') {
+        const host = eu ? 'api.eu.lever.co' : 'api.lever.co';
+        return `https://${host}/v0/postings/${slug}?mode=json`;
+    }
     return `https://api.ashbyhq.com/posting-api/job-board/${slug}`;
 }
 
@@ -93,11 +99,19 @@ export function parseBoardTarget(raw: string): BoardTarget {
 
     if (host === 'boards.greenhouse.io' || host === 'job-boards.greenhouse.io') {
         const slug = assertValidSlug(firstSegment, 'greenhouse');
-        return { ats: 'greenhouse', slug, apiUrl: buildApiUrl('greenhouse', slug) };
+        return { ats: 'greenhouse', slug, apiUrl: buildApiUrl('greenhouse', slug, false) };
+    }
+    if (host === 'boards.eu.greenhouse.io' || host === 'job-boards.eu.greenhouse.io') {
+        const slug = assertValidSlug(firstSegment, 'greenhouse');
+        return { ats: 'greenhouse', slug, apiUrl: buildApiUrl('greenhouse', slug, true) };
     }
     if (host === 'jobs.lever.co') {
         const slug = assertValidSlug(firstSegment, 'lever');
-        return { ats: 'lever', slug, apiUrl: buildApiUrl('lever', slug) };
+        return { ats: 'lever', slug, apiUrl: buildApiUrl('lever', slug, false) };
+    }
+    if (host === 'jobs.eu.lever.co') {
+        const slug = assertValidSlug(firstSegment, 'lever');
+        return { ats: 'lever', slug, apiUrl: buildApiUrl('lever', slug, true) };
     }
     if (host === 'jobs.ashbyhq.com') {
         const slug = assertValidSlug(firstSegment, 'ashby');
@@ -105,21 +119,25 @@ export function parseBoardTarget(raw: string): BoardTarget {
     }
 
     throw new Error(
-        `Unsupported ATS host "${host}". Supported: boards.greenhouse.io, job-boards.greenhouse.io, jobs.lever.co, jobs.ashbyhq.com, or prefix greenhouse:/lever:/ashby:.`,
+        `Unsupported ATS host "${host}". Supported: boards.greenhouse.io, boards.eu.greenhouse.io, job-boards.greenhouse.io, job-boards.eu.greenhouse.io, jobs.lever.co, jobs.eu.lever.co, jobs.ashbyhq.com, or prefix greenhouse:/lever:/ashby:.`,
     );
 }
 
-function stripHtmlSummary(rawHtml: string | undefined | null, maxChars = 320): string | null {
+function stripHtmlFullText(rawHtml: string | undefined | null): string | null {
     if (!rawHtml) return null;
     const decoded = rawHtml.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
     const text = cheerio.load(decoded).text().replace(/\s+/g, ' ').trim();
+    return text || null;
+}
+
+function truncateSummary(text: string | null, maxChars = 320): string | null {
     if (!text) return null;
     return text.length > maxChars ? `${text.slice(0, maxChars - 1)}…` : text;
 }
 
 function extractSalaryFromText(text: string | null): string | null {
     if (!text) return null;
-    const m = text.match(/(\$[0-9]{2,3}(?:,[0-9]{3})*(?:k)?\s*[-–—to]+\s*\$[0-9]{2,3}(?:,[0-9]{3})*(?:k)?)/i);
+    const m = text.match(/([$€£]\s?[0-9]{2,3}(?:,[0-9]{3})*(?:k)?\s*[-–—to]+\s*[$€£]\s?[0-9]{2,3}(?:,[0-9]{3})*(?:k)?)/i);
     return m ? m[1].replace(/\s+/g, ' ').trim() : null;
 }
 
@@ -213,7 +231,8 @@ export async function scrapeAtsBoard(
         rawJobs = list.map((j) => {
             const title = (j.title ?? '').trim();
             const location = j.location?.name?.trim() || null;
-            const summary = stripHtmlSummary(j.content);
+            const fullText = stripHtmlFullText(j.content);
+            const summary = truncateSummary(fullText);
             return {
                 company: target.slug,
                 ats: 'greenhouse',
@@ -223,7 +242,7 @@ export async function scrapeAtsBoard(
                 location,
                 isRemote: detectRemote(location, null, title),
                 employmentType: null,
-                salaryRange: extractSalaryFromText(summary),
+                salaryRange: extractSalaryFromText(fullText),
                 postedAt: j.updated_at || null,
                 applyUrl: j.absolute_url || null,
                 descriptionSummary: summary,
@@ -235,9 +254,8 @@ export async function scrapeAtsBoard(
         rawJobs = (parsed as LeverPosting[]).map((j) => {
             const title = (j.text ?? '').trim();
             const location = j.categories?.location?.trim() || null;
-            const summary = j.descriptionPlain
-                ? j.descriptionPlain.replace(/\s+/g, ' ').trim().slice(0, 320)
-                : null;
+            const fullText = j.descriptionPlain ? j.descriptionPlain.replace(/\s+/g, ' ').trim() : null;
+            const summary = truncateSummary(fullText);
             return {
                 company: target.slug,
                 ats: 'lever',
@@ -247,7 +265,7 @@ export async function scrapeAtsBoard(
                 location,
                 isRemote: detectRemote(location, j.workplaceType ?? null, title),
                 employmentType: j.categories?.commitment?.trim() || null,
-                salaryRange: formatLeverSalary(j.salaryRange) ?? extractSalaryFromText(summary),
+                salaryRange: formatLeverSalary(j.salaryRange) ?? extractSalaryFromText(fullText),
                 postedAt: typeof j.createdAt === 'number' ? new Date(j.createdAt).toISOString() : null,
                 applyUrl: j.applyUrl || j.hostedUrl || null,
                 descriptionSummary: summary,
@@ -260,9 +278,10 @@ export async function scrapeAtsBoard(
         rawJobs = list.map((j) => {
             const title = (j.title ?? '').trim();
             const location = j.location?.trim() || null;
-            const summary = j.descriptionPlain
-                ? j.descriptionPlain.replace(/\s+/g, ' ').trim().slice(0, 320)
-                : stripHtmlSummary(j.descriptionHtml);
+            const fullText = j.descriptionPlain
+                ? j.descriptionPlain.replace(/\s+/g, ' ').trim()
+                : stripHtmlFullText(j.descriptionHtml);
+            const summary = truncateSummary(fullText);
             return {
                 company: target.slug,
                 ats: 'ashby',
@@ -272,7 +291,7 @@ export async function scrapeAtsBoard(
                 location,
                 isRemote: Boolean(j.isRemote) || detectRemote(location, null, title),
                 employmentType: j.employmentType?.trim() || null,
-                salaryRange: j.compensation?.compensationTierSummary?.trim() || extractSalaryFromText(summary),
+                salaryRange: j.compensation?.compensationTierSummary?.trim() || extractSalaryFromText(fullText),
                 postedAt: j.publishedAt || null,
                 applyUrl: j.applyUrl || j.jobUrl || null,
                 descriptionSummary: summary,
