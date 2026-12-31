@@ -1,5 +1,8 @@
 # Greenhouse, Lever & Ashby ATS Job Board Scraper (MCP + Batch)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-giangj-apify-ats-jobs-scraper-79d8d34c/badge.svg)](https://tensorblock.co/mcp/servers/github-giangj-apify-ats-jobs-scraper-79d8d34c)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/giangj/apify-ats-jobs-scraper)
+
 Fast **API-first** job board scraper and **Model Context Protocol (MCP)** Server for **Greenhouse**, **Lever**, and **Ashby** public ATS feeds. Extract normalized roles, departments, remote status, salary ranges, posted dates, and apply links—built for recruiting intelligence, B2B hiring-signal lead generation, and AI career agents.
 
 - **Pay-Per-Event (Zero-Charge-on-Error):** `$0.002` per extracted job (**`$2 / 1,000 jobs`**) and `$0.005` per scanned board. No `actor-start` fee.
