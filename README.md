@@ -2,6 +2,7 @@
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-giangj-apify-ats-jobs-scraper-79d8d34c/badge.svg)](https://tensorblock.co/mcp/servers/github-giangj-apify-ats-jobs-scraper-79d8d34c)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/giangj/apify-ats-jobs-scraper)
+[![giangj/apify-ats-jobs-scraper MCP server](https://glama.ai/mcp/servers/giangj/apify-ats-jobs-scraper/badges/score.svg)](https://glama.ai/mcp/servers/giangj/apify-ats-jobs-scraper)
 
 Fast **API-first** job board scraper and **Model Context Protocol (MCP)** Server for **Greenhouse**, **Lever**, and **Ashby** public ATS feeds. Extract normalized roles, departments, remote status, salary ranges, posted dates, and apply links—built for recruiting intelligence, B2B hiring-signal lead generation, and AI career agents.
 
@@ -164,6 +165,13 @@ No. Billing fires only after valid public board data is returned.
 ## Compliance & Security
 
 Only queries official public ATS JSON feeds. Validates board slugs strictly to prevent path injection and blocks private/metadata hosts via built-in SSRF checks.
+
+## Try it on Glama
+
+View this server's listing on [Glama](https://glama.ai/mcp/servers/giangj/apify-ats-jobs-scraper) to:
+
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ## License
 
